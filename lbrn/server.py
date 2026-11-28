@@ -270,7 +270,7 @@ def lbrn_format_notes() -> str:
     for cand in (here / 'FORMAT.md', here.parent / 'docs' / 'FORMAT.md'):
         if cand.is_file():
             return cand.read_text()
-    return 'FORMAT.md not found; see https://github.com/<owner>/lightburn-mcp/blob/main/docs/FORMAT.md'
+    return 'FORMAT.md not found; see https://github.com/rdominelli/lightburn-mcp/blob/main/docs/FORMAT.md'
 
 
 def main():

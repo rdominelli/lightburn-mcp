@@ -50,7 +50,7 @@ Requires Python ≥ 3.11 and the Cairo library (for previews).
 
 ```bash
 # system cairo: Arch: pacman -S cairo  ·  Debian/Ubuntu: apt install libcairo2-dev pkg-config  ·  macOS: brew install cairo
-pip install git+https://github.com/OWNER/lightburn-mcp
+pip install git+https://github.com/rdominelli/lightburn-mcp
 # or, from a clone:
 uv venv && uv pip install -e '.[dev]'
 ```
