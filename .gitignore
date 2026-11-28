@@ -6,3 +6,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 *.bak.lbrn2
+
+# never commit keys
+id_*
+*.pem
+*.key
