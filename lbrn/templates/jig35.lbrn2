@@ -67,8 +67,8 @@
             <subname Value="Cleanup"/>
         </SubLayer>
     </CutSetting_Img>
-    <Shape Type="Ellipse" CutIndex="1" Locked="1" Rx="17.499998" Ry="17.5">
-        <XForm>1 0 0 1 57.650002 54.899998</XForm>
+    <Shape Type="Ellipse" CutIndex="1" Locked="1" Rx="17.5" Ry="17.5">
+        <XForm>1 0 0 1 57.65 54.9</XForm>
     </Shape>
     <Notes ShowOnLoad="0" Notes=""/>
 </LightBurnProject>

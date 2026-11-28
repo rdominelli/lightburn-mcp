@@ -5,4 +5,5 @@
 - Cairo preview renderer (fill / wire).
 - Edits: layer settings, image swap, text-as-curves. In-place XML editing preserves unknown content.
 - Generators: material-test grid; depth map → masked, jig-centred 3D-slice coin project.
+- Coin images are pixel-snapped so placed size and centre are exact (no sub-pixel drift); float32 noise like `17.499998` is snapped on write.
 - MCP server (10 tools) and `lbrn` CLI. Agent skill in `skills/lightburn/`.

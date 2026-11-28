@@ -16,7 +16,7 @@ from lxml import etree
 from PIL import Image, ImageOps
 
 from .build import _shape, _tidy, write_tree
-from .core import Project, fmt, parse_xform
+from .core import Project, fmt, parse_xform, snap_numbers
 
 DEFAULT_TEMPLATE = Path(__file__).resolve().parent / 'templates' / 'jig35.lbrn2'
 
@@ -147,10 +147,17 @@ def coin_from_depthmap(dm_path, output_path, template=None, crop='rim', inset_px
         if r is None:
             r, method = det['r_edge'], 'edge (no rim found)'
     r -= inset_px
+    # Snap the crop to a whole-pixel square whose side IS the circle's diameter, so the placed
+    # image is exactly `dia` mm and exactly centred on the jig (no sub-pixel drift in LightBurn).
+    n = max(2, int(round(2 * r)))
+    x0, y0 = int(round(cx - n / 2)), int(round(cy - n / 2))
+    shift = (x0 + n / 2 - cx, y0 + n / 2 - cy)
+    cx, cy, r = x0 + n / 2, y0 + n / 2, n / 2
     baked = bake_circle(img, cx, cy, r)
 
     # ---- build project: template minus bitmaps/thumbnail
     root = etree.fromstring(etree.tostring(tp.root))
+    snap_numbers(root)
     for th in root.findall('Thumbnail'):
         root.remove(th)
     for el in list(root.iter('Shape')):
@@ -170,14 +177,10 @@ def coin_from_depthmap(dm_path, output_path, template=None, crop='rim', inset_px
     flipped = ImageOps.flip(baked)
     buf = io.BytesIO(); flipped.save(buf, 'PNG', optimize=True)
     wpx, hpx = baked.size
-    W, H = wpx * 25.4 / 96, hpx * 25.4 / 96
-    # scale so the CIRCLE (2r px) spans `dia` mm
-    s = dia / (2 * r * 25.4 / 96)
-    # circle centre within crop vs crop centre (sub-pixel offset)
-    x0, y0 = math.floor(cx - r), math.floor(cy - r)
-    off_x = ((cx - x0) - wpx / 2) * 25.4 / 96 * s
-    off_y = -((cy - y0) - hpx / 2) * 25.4 / 96 * s
-    el = _shape(root, 'Bitmap', li, (s, 0, 0, s, cx_mm - off_x, cy_mm - off_y),
+    W = H = float(fmt(wpx * 25.4 / 96))   # round first, so W * scale == dia without residue
+    assert (wpx, hpx) == (n, n), (wpx, hpx, n)
+    s = dia / W                     # image side (= circle diameter) spans exactly `dia` mm
+    el = _shape(root, 'Bitmap', li, (s, 0, 0, s, cx_mm, cy_mm),
                 W=fmt(W), H=fmt(H), Gamma='1', Contrast='0', Brightness='0', EnhanceAmount='0',
                 EnhanceRadius='0', EnhanceDenoise='0', File=str(Path(dm_path).resolve()), SourceHash='0',
                 Data=base64.b64encode(buf.getvalue()).decode())
@@ -190,6 +193,7 @@ def coin_from_depthmap(dm_path, output_path, template=None, crop='rim', inset_px
         'detected': {'center_px': [round(det['cx'], 1), round(det['cy'], 1)], 'coin_edge_r_px': round(det['r_edge'], 1),
                      'background': det['bg'], 'roundness': round(det['fill'], 3)},
         'crop': {'method': method, 'center_px': [round(cx, 1), round(cy, 1)], 'radius_px': round(r, 1),
+                 'pixel_snap_shift_px': [round(shift[0], 2), round(shift[1], 2)],
                  'trimmed_pct_of_radius': round(100 * (1 - r / det['r_edge']), 1)},
         'image_px': [wpx, hpx], 'mm_per_px': round(dia / (2 * r), 5), 'image_layer': li,
     }

@@ -263,7 +263,7 @@ def new_project(path, device_name='', template: str | None = None):
         for k, v in t.attrib.items():
             root.set(k, v)
         root.set('FormatVersion', '1')
-        for tag in ('VariableText', 'UIPrefs'):
+        for tag in ('VariableText', 'UIPrefs'):  # (no shapes copied, so nothing to snap)
             src = t.find(tag)
             if src is not None:
                 root.append(etree.fromstring(etree.tostring(src)))

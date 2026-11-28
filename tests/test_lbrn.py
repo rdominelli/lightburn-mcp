@@ -166,3 +166,22 @@ def test_coin_edge_fallback(tmp_path):
     res = coin_from_depthmap(f, tmp_path / 'c.lbrn2')
     assert res['crop']['method'].startswith('edge')
     assert abs(res['crop']['radius_px'] - 150) < 2
+
+
+def test_coin_exact_size_and_centre(tmp_path):
+    """No sub-pixel drift: image is exactly the jig diameter and exactly on the jig centre."""
+    f = tmp_path / 'dm.png'; synthetic_depthmap(f, cx=451.37, cy=299.62, r_edge=259.3)
+    out = tmp_path / 'c.lbrn2'
+    res = coin_from_depthmap(f, out)
+    xf = [l for l in out.read_text().splitlines() if '<XForm>' in l][-1]
+    a, b, c, d, e, ff = map(float, xf.split('>')[1].split('<')[0].split())
+    bm = [g for g in Project(out).geometry() if g['kind'] == 'bitmap'][0]
+    assert bm["W"] * a == pytest.approx(res["diameter_mm"], abs=1e-6)
+    assert (e, ff) == tuple(res['jig_center_mm'])
+    assert max(map(abs, res['crop']['pixel_snap_shift_px'])) <= 0.5
+
+
+def test_snap_numbers():
+    from lbrn.core import fmt
+    assert fmt(17.499998) == '17.5' and fmt(57.650002) == '57.65'
+    assert fmt(0.16271027) == '0.16271027'      # real precision kept

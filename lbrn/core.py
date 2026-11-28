@@ -41,9 +41,37 @@ def parse_xform(el) -> tuple:
     return tuple(vals) if len(vals) == 6 else IDENT
 
 
+def snap(v: float, places: int = 4, tol: float = 5e-6) -> float:
+    """Undo float32 noise: 17.499998 -> 17.5, 57.650002 -> 57.65 (only when within `tol`)."""
+    r = round(v, places)
+    return r if abs(v - r) < tol else v
+
+
 def fmt(v: float) -> str:
-    s = f"{v:.8g}"
+    s = f"{snap(v):.8g}"
     return '0' if s == '-0' else s
+
+
+SNAP_ATTRS = ('Rx', 'Ry', 'W', 'H', 'Cr')
+
+
+def snap_numbers(root) -> int:
+    """Clean float32 noise in shape sizes and XForms in place. Returns number of values changed.
+    Only touches values within 5 µm of a 4-decimal number, so real geometry is unaffected."""
+    n = 0
+    for el in root.iter('Shape'):
+        for k in SNAP_ATTRS:
+            v = el.get(k)
+            if v is not None:
+                new = fmt(float(v))
+                if new != v:
+                    el.set(k, new); n += 1
+        xf = el.find('XForm')
+        if xf is not None and xf.text:
+            new = ' '.join(fmt(float(t)) for t in xf.text.split())
+            if new != xf.text.strip():
+                xf.text = new; n += 1
+    return n
 
 
 def set_xform(el, m):
