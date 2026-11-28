@@ -2,7 +2,7 @@
 
 Verified against 103 real galvo coin projects (LightBurn 1.7.08, 2.1.03, 2.1.04; B4 MOPA, ComMarker B4-30, JCZFiber).
 "Verified" = rendered output matches LightBurn's embedded thumbnail, and load→save is c14n-identical.
-Nothing here has been confirmed by opening *generated* files in LightBurn yet.
+Generated files (coins, test grids) have been opened successfully in LightBurn 1.7.
 
 ## Container
 - XML, root `<LightBurnProject AppVersion DeviceName FormatVersion(0=.lbrn,1=.lbrn2) MaterialHeight MirrorX MirrorY [AskForSendName]>`.
