@@ -152,7 +152,7 @@ LightBurn's format is plain XML but undocumented. [`docs/FORMAT.md`](docs/FORMAT
 
 **Alpha.** The reader and renderer were checked against ~100 real galvo projects from LightBurn 1.7 and 2.1. Every file parses, previews match LightBurn's embedded thumbnails, a load-and-save gives identical XML, and every path re-encodes losslessly.
 
-Generated files (depth-map coins, material-test grids) open cleanly in LightBurn 2.1. Coin images land at exactly the jig diameter and centre: the crop snaps to whole pixels (≤ 0.5 px shift in the source), and LightBurn's own float32 noise in templates (e.g. `17.499998`) is cleaned on write. Still, frame and test on scrap before a real burn.
+Generated files (depth-map coins, material-test grids) open cleanly in LightBurn 1.7 (tested on Linux). Coin images land at exactly the jig diameter and centre: the crop snaps to whole pixels (≤ 0.5 px shift in the source), and LightBurn's own float32 noise in templates (e.g. `17.499998`) is cleaned on write. Still, frame and test on scrap before a real burn.
 
 Known gaps:
 - Editing *existing* text objects isn't supported (their saved outlines would go stale). Add new text as outlines instead.
