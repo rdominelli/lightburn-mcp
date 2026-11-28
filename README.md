@@ -152,6 +152,8 @@ LightBurn's format is plain XML but undocumented. [`docs/FORMAT.md`](docs/FORMAT
 
 **Alpha.** The reader and renderer were checked against ~100 real galvo projects from LightBurn 1.7 and 2.1. Every file parses, previews match LightBurn's embedded thumbnails, a load-and-save gives identical XML, and every path re-encodes losslessly.
 
+Generated files (test grids, depth-map coins, edits) mirror the structure of real LightBurn files, but they get far less real-world use than the reader. Open them in LightBurn and frame before burning.
+
 Known gaps:
 - Editing *existing* text objects isn't supported (their saved outlines would go stale). Add new text as outlines instead.
 - Rounded-rectangle corners and per-shape setting overrides aren't rendered or modelled yet.
